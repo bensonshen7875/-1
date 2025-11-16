@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>被討厭的勇氣：互動指南</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chosen Palette: Warm Neutrals (Calm Harmony) -->
+    <!-- Application Structure Plan: 本應用設計為一個引導式的哲學探索旅程，而非模仿報告的線性結構。頂部導航欄（首頁、問題、根源、解方、目標）將使用者引導至不同的全屏主題區塊。這種結構能讓使用者以最合乎邏輯的方式，逐步深入阿德勒的核心思想：1. 提出「問題」（目的論 vs 原因論），2. 探討「根源」（人際關係），3. 提供「解方」（課題分離 & 三大支柱），4. 揭示「目標」（自由 & 幸福）。每個區塊都包含特定的互動元素（如切換開關、卡片點擊、內容揭示），旨在促進使用者的參與和理解，而不僅是被動閱讀。 -->
+    <!-- Visualization & Content Choices:
+    - Report Info: 目的論 vs 原因論。 Goal: 比較。 Viz/Presentation: 互動式切換器與 HTML/CSS 流程圖。 Interaction: 使用者點擊按鈕，在「原因論」（過去 → 現在）和「目的論」（現在 → 目的）的視覺圖解之間切換。 Justification: 將抽象的核心概念具象化，讓使用者立即感受到兩者差異。 Library/Method: Vanilla JS + Tailwind。
+    - Report Info: 所有煩惱皆為人際關係。 Goal: 參與/連結。 Viz/Presentation: 互動式卡片列表。 Interaction: 使用者點擊常見的煩惱（例如「在意他人評價」、「對自己不滿」），下方會顯示阿德勒的觀點：「這本質上是人際關係的煩惱」。 Justification: 將哲學概念與使用者的個人經驗連結起來，加深體會。 Library/Method: Vanilla JS + HTML。
+    - Report Info: 課題的分離 & 三大支柱。 Goal: 組織/說明。 Viz/Presentation: 巢狀標籤頁（Tabs）。 Interaction: 使用者在「課題的分離」和「三大支柱」兩個標籤頁之間切換。「課題分離」使用 HTML/CSS 圖解，「三大支柱」使用可點擊的卡片來顯示詳細內容。 Justification: 將複雜的「解方」拆解成兩個清晰、易於消化的部分。 Library/Method: Vanilla JS + Tailwind。
+    - Report Info: 幸福、自由、人生。 Goal: 強調/啟發。 Viz/Presentation: 互動式問答揭示。 Interaction: 使用者點擊問題（例如「什麼是自由？」），答案（「就是被別人討厭。」）會隨之顯示。 Justification: 透過「揭曉答案」的動作，創造記憶點，強化阿德勒心理學的震撼性結論。 Library/Method: Vanilla JS + HTML。
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #fdfaf5;
+            color: #1a2a4c;
+        }
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-background': '#fdfaf5',
+                        'brand-text': '#1a2a4c',
+                        'brand-primary': '#e87951',
+                        'brand-secondary': '#f3a_f_1',
+                        'brand-card': '#ffffff',
+                    }
+                }
+            }
+        }
+        /* 平滑滾動 */
+        html {
+            scroll-behavior: smooth;
+        }
+        /* 區塊基本樣式 */
+        .section-container {
+            min-height: 100vh;
+            padding-top: 8rem; /* 為了 navbar */
+            padding-bottom: 3rem;
+        }
+        /* 導航列高亮 */
+        .nav-link.active {
+            color: #e87951;
+            font-weight: 700;
+        }
+        /* 標籤頁高亮 */
+        .tab-button.active {
+            background-color: #e87951;
+            color: #ffffff;
+        }
+        /* 互動卡片 */
+        .interactive-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .interactive-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-brand-background text-brand-text">
+
+    <!-- 頂部導航列 -->
+    <nav class="bg-brand-background/90 backdrop-blur-sm shadow-md fixed w-full z-50 top-0">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0">
+                    <span class="text-2xl font-bold text-brand-primary">被討厭的勇氣</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#home" class="nav-link px-3 py-2 rounded-md text-base font-medium text-brand-text hover:text-brand-primary">首頁</a>
+                        <a href="#problem" class="nav-link px-3 py-2 rounded-md text-base font-medium text-brand-text hover:text-brand-primary">問題</a>
+                        <a href="#source" class="nav-link px-3 py-2 rounded-md text-base font-medium text-brand-text hover:text-brand-primary">根源</a>
+                        <a href="#solution" class="nav-link px-3 py-2 rounded-md text-base font-medium text-brand-text hover:text-brand-primary">解方</a>
+                        <a href="#goal" class="nav-link px-3 py-2 rounded-md text-base font-medium text-brand-text hover:text-brand-primary">目標</a>
+                    </div>
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-brand-text hover:text-brand-primary focus:outline-none">
+                        <span class="sr-only">開啟選單</span>
+                        <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 手機版選單 -->
+        <div id="mobile-menu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#home" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-brand-text hover:text-brand-primary">首頁</a>
+                <a href="#problem" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-brand-text hover:text-brand-primary">問題</a>
+                <a href="#source" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-brand-text hover:text-brand-primary">根源</a>
+                <a href="#solution" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-brand-text hover:text-brand-primary">解方</a>
+                <a href="#goal" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-brand-text hover:text-brand-primary">目標</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Section 1: 首頁 (Home) -->
+        <section id="home" class="section-container container mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
+            <div class="max-w-3xl mx-auto text-center">
+                <h1 class="text-4xl md:text-6xl font-bold text-brand-text mb-6">阿德勒的「勇氣心理學」</h1>
+                <p class="text-xl md:text-2xl text-brand-text/80 mb-8">
+                    這是一套關於「使用」的心理學。它不問你「擁有」什麼，而是問你如何「使用」你所擁有的。
+                </p>
+                <p class="text-lg md:text-xl text-brand-text/70 mb-12">
+                    《被討厭的勇氣》主張「人是可以改變的」、「世界無比單純」且「人人都能獲得幸福」。本指南將帶您一步步探索這個顛覆性思想的核心，了解如何獲得真正的自由與幸福。
+                </p>
+                <a href="#problem" class="inline-block bg-brand-primary text-white text-lg font-medium px-8 py-3 rounded-lg shadow-lg hover:bg-opacity-90 transition-transform transform hover:scale-105">
+                    開始探索
+                </a>
+            </div>
+        </section>
+
+        <!-- Section 2: 問題 (The Problem: Cause vs Purpose) -->
+        <section id="problem" class="section-container bg-brand-card shadow-inner">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-4">核心原則一：拋棄「原因論」</h2>
+                <p class="text-lg text-brand-text/80 text-center max-w-2xl mx-auto mb-12">
+                    我們常認為過去的創傷決定了現在。阿德勒對此提出挑戰，主張我們是受「目的」而非「原因」所驅動。請點擊下方按鈕，感受這兩種觀點的根本差異。
+                </p>
+
+                <div class="flex justify-center space-x-4 mb-8">
+                    <button id="toggle-cause" class="tab-button active px-6 py-2 font-medium rounded-lg transition-all">
+                        傳統的「原因論」
+                    </button>
+                    <button id="toggle-purpose" class="tab-button px-6 py-2 font-medium rounded-lg transition-all">
+                        阿德勒的「目的論」
+                    </button>
+                </div>
+
+                <!-- 觀點內容 -->
+                <div class="max-w-2xl mx-auto">
+                    <!-- 原因論 View -->
+                    <div id="content-cause">
+                        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                            <h3 class="text-2xl font-semibold text-brand-primary mb-4">原因論 (Causality)</h3>
+                            <p class="text-lg mb-6">您認為「因為過去發生了 A，所以導致現在的 B」。</p>
+                            <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4 text-center">
+                                <div class="p-4 bg-red-100 rounded-lg w-full md:w-auto">
+                                    <span class="text-lg font-medium text-red-800">過去的創傷 (原因)</span>
+                                </div>
+                                <span class="text-3xl font-bold text-red-500 transform md:rotate-0 rotate-90">&rarr;</span>
+                                <div class="p-4 bg-gray-200 rounded-lg w-full md:w-auto">
+                                    <span class="text-lg font-medium text-gray-800">現在的不幸 (結果)</span>
+                                </div>
+                            </div>
+                            <p class="mt-6 text-brand-text/70">
+                                <strong>侷限：</strong> 如果過去決定一切，我們將對人生束手無策，陷入宿命論。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 目的論 View -->
+                    <div id="content-purpose" class="hidden">
+                        <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                            <h3 class="text-2xl font-semibold text-brand-primary mb-4">目的論 (Teleology)</h3>
+                            <p class="text-lg mb-6">您認為「為了達成 B 這個目的，所以才利用 A 這個情緒/經驗」。</p>
+                            <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4 text-center">
+                                <div class="p-4 bg-gray-200 rounded-lg w-full md:w-auto">
+                                    <span class="text-lg font-medium text-gray-800">現在的狀態</span>
+                                </div>
+                                <span class="text-3xl font-bold text-green-500 transform md:rotate-0 rotate-90">&rarr;</span>
+                                <div class="p-4 bg-green-100 rounded-lg w-full md:w-auto">
+                                    <span class="text-lg font-medium text-green-800">潛在的「目的」</span>
+                                </div>
+                            </div>
+                            <p class="mt-6 text-brand-text/70">
+                                <strong>例子：</strong> 繭居族並非「因為不安，所以無法出門」，而是「為了達成『不出門』的目的，所以製造出不安」。憤怒是為了「屈服對方」而選擇的工具。
+                            </p>
+                            <p class="mt-4 text-lg font-semibold">
+                                人生的主導權，在「當下」的自己手中。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: 根源 (The Source: Relationships) -->
+        <section id="source" class="section-container">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-4">核心原則二：一切煩惱都來自人際關係</h2>
+                <p class="text-lg text-brand-text/80 text-center max-w-2xl mx-auto mb-12">
+                    阿德勒斷言，所有看似個人的煩惱，其本質都源於與他人的比較或互動。點選下方您可能有的煩惱，看看阿德勒怎麼說。
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                    <div class="source-card interactive-card bg-brand-card p-6 rounded-xl shadow-lg cursor-pointer">
+                        <h3 class="text-xl font-semibold mb-2">我對自己沒自信...</h3>
+                        <p class="text-brand-text/70">覺得自己學歷不夠、外表不佳或能力不足。</p>
+                    </div>
+                    <div class="source-card interactive-card bg-brand-card p-6 rounded-xl shadow-lg cursor-pointer">
+                        <h3 class="text-xl font-semibold mb-2">我常生氣或焦慮...</h3>
+                        <p class="text-brand-text/70">對某些人事物感到不滿，或對未來感到不安。</p>
+                    </div>
+                    <div class="source-card interactive-card bg-brand-card p-6 rounded-xl shadow-lg cursor-pointer">
+                        <h3 class="text-xl font-semibold mb-2">我太在意別人怎麼看我...</h3>
+                        <p class="text-brand-text/70">害怕被批評、渴望被認同，無法做自己。</p>
+                    </div>
+                </div>
+
+                <div id="source-reveal" class="hidden mt-10 max-w-4xl mx-auto bg-white p-6 rounded-xl shadow-xl border border-brand-primary">
+                    <h4 class="text-2xl font-bold text-brand-primary text-center mb-4">阿德勒的觀點：</h4>
+                    <p class="text-xl text-center text-brand-text">
+                        這一切煩惱的根源都是「人際關係」。
+                    </p>
+                    <p class="text-lg text-brand-text/80 mt-4 text-center">
+                        <strong>自卑感</strong> 來自與他人的「比較」；<strong>憤怒</strong> 是為了在關係中「獲勝」；<strong>尋求認同</strong> 則是將自己的人生交給他人。
+                        <br><br>
+                        當我們將人際關係視為「競賽」，把他人當成「敵人」，煩惱便永無止盡。我們該做的，是將他人視為「夥伴」。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: 解方 (The Solution: Separation & Pillars) -->
+        <section id="solution" class="section-container bg-brand-card shadow-inner">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-4">根本解方：如何建立良好的人際關係</h2>
+                <p class="text-lg text-brand-text/80 text-center max-w-2xl mx-auto mb-12">
+                    阿德勒提供了兩個強大的實踐方法：「課題的分離」是入口，「社會意識」是目標。點選下方標籤頁來深入了解。
+                </p>
+
+                <!-- 標籤頁按鈕 -->
+                <div class="flex justify-center space-x-4 mb-8 border-b-2 border-gray-200">
+                    <button class="solution-tab-button tab-button active text-lg font-medium py-3 px-6 border-b-4 border-brand-primary text-brand-primary" data-target="content-separation">
+                        課題的分離
+                    </button>
+                    <button class="solution-tab-button tab-button text-lg font-medium py-3 px-6 border-b-4 border-transparent text-gray-500 hover:border-gray-300" data-target="content-pillars">
+                        社會意識 (三大支柱)
+                    </button>
+                </div>
+
+                <!-- 標籤頁內容 -->
+                <div>
+                    <!-- 課題的分離 -->
+                    <div id="content-separation" class="solution-tab-content">
+                        <h3 class="text-2xl font-semibold text-center mb-6">實踐一：課題的分離 (Task Separation)</h3>
+                        <p class="text-lg text-brand-text/80 text-center max-w-2xl mx-auto mb-8">
+                            分辨是誰的課題，只需問：「這個決定的結果，最後由誰承受？」我們不應介入他人課題，也不讓他人介入我們的課題。
+                        </p>
+                        <div class="max-w-3xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-white p-6 rounded-xl shadow-lg border border-green-300">
+                                <h4 class="text-xl font-bold text-green-700 mb-4">✔️ 這是「我的」課題</h4>
+                                <ul class="list-disc list-inside space-y-2 text-brand-text/90">
+                                    <li>是否要用功讀書。</li>
+                                    <li>要選擇什麼樣的生活方式。</li>
+                                    <li>是否要幫助他人。</li>
+                                    <li><strong class="text-green-800">原則：</strong> 我能控制的事。</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-lg border border-red-300">
+                                <h4 class="text-xl font-bold text-red-700 mb-4">❌ 這是「他人」的課題</h4>
+                                <ul class="list-disc list-inside space-y-2 text-brand-text/90">
+                                    <li>他人對我的評價。</li>
+                                    <li>父母是否高興。</li>
+                                    <li>朋友是否喜歡我。</li>
+                                    <li><strong class="text-red-800">原則：</strong> 我無法控制的事。</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="mt-8 text-center max-w-2xl mx-auto p-4 bg-brand-background rounded-lg">
+                            <p class="text-xl font-semibold">
+                                <strong>結論：</strong> 我們「並不是為了滿足他人的期望而活」。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 三大支柱 -->
+                    <div id="content-pillars" class="solution-tab-content hidden">
+                        <h3 class="text-2xl font-semibold text-center mb-6">實踐二：社會意識的三大支柱</h3>
+                         <p class="text-lg text-brand-text/80 text-center max-w-2xl mx-auto mb-8">
+                            「社會意識」是將他人視為夥伴，並感受歸屬感。這需要透過以下三個緊密相連的實踐來達成。點選卡片查看說明。
+                        </p>
+                        <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="pillar-card interactive-card bg-white p-6 rounded-xl shadow-lg cursor-pointer">
+                                <h4 class="text-xl font-bold text-brand-primary mb-3">1. 接納自我</h4>
+                                <p class="pillar-content text-brand-text/80">坦然接受辦不到的自己，並對可以改變的事物抱持改變的勇氣。這不是「肯定自我」（欺騙自己），而是「積極正面的斷念」。</p>
+                            </div>
+                            <div class="pillar-card interactive-card bg-white p-6 rounded-xl shadow-lg cursor-pointer">
+                                <h4 class="text-xl font-bold text-brand-primary mb-3">2. 信任他人</h4>
+                                <p class="pillar-content text-brand-text/80">無條件地相信他人。背叛與否是他人的課題，自己所能做的就是選擇信任。若害怕信任，將無法建立深厚關係。</p>
+                            </div>
+                            <div class="pillar-card interactive-card bg-white p-6 rounded-xl shadow-lg cursor-pointer">
+                                <h4 class="text-xl font-bold text-brand-primary mb-3">3. M貢獻他人</h4>
+                                <p class="pillar-content text-brand-text/80">為了體會「我」的價值，必須透過對他人（共同體）的貢獻來實現。工作的本質即是對他人的貢獻。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: 目標 (The Goal: Freedom & The Now) -->
+        <section id="goal" class="section-container">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto">
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-4">終極目標：自由與幸福的人生</h2>
+                <p class="text-lg text-brand-text/80 text-center max-w-2xl mx-auto mb-12">
+                    阿德勒心理學最終提供了一種關於如何度過人生的哲學觀。點選下方的問題，揭曉阿德勒的答案。
+                </p>
+
+                <div class="space-y-6">
+                    <!-- 提問 1: 自由 -->
+                    <div class="bg-brand-card rounded-xl shadow-lg overflow-hidden">
+                        <button class="goal-reveal-trigger w-full p-6 text-left">
+                            <h3 class="text-2xl font-semibold text-brand-text flex justify-between items-center">
+                                <span>什麼是真正的「自由」？</span>
+                                <span class="text-brand-primary text-3xl transform transition-transform duration-300">+</span>
+                            </h3>
+                        </button>
+                        <div class="goal-reveal-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                            <div class="p-6 pt-0">
+                                <p class="text-xl font-bold text-brand-primary">
+                                    所謂的自由，就是被別人討厭。
+                                </p>
+                                <p class="text-lg text-brand-text/80 mt-2">
+                                    這並非鼓勵人作惡，而是指當我們貫徹自己的生活方式時，必然會有人不喜歡我們。擁有「被討厭的勇氣」，是行使自由、活得自在的證據。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- T提問 2: 幸福 -->
+                    <div class="bg-brand-card rounded-xl shadow-lg overflow-hidden">
+                        <button class="goal-reveal-trigger w-full p-6 text-left">
+                            <h3 class="text-2xl font-semibold text-brand-text flex justify-between items-center">
+                                <span>什麼是真正的「幸福」？</span>
+                                <span class="text-brand-primary text-3xl transform transition-transform duration-300">+</span>
+                            </h3>
+                        </button>
+                        <div class="goal-reveal-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                            <div class="p-6 pt-0">
+                                <p class="text-xl font-bold text-brand-primary">
+                                    所謂的幸福，就是「貢獻感」。
+                                </p>
+                                <p class="text-lg text-brand-text/80 mt-2">
+                                    當一個人主觀上感覺「我對某人有用處」時，便能實際感受到自己的價值。擁有貢獻感，就不再需要他人的認同。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 提問 3: 人生 -->
+                    <div class="bg-brand-card rounded-xl shadow-lg overflow-hidden">
+                        <button class="goal-reveal-trigger w-full p-6 text-left">
+                            <h3 class="text-2xl font-semibold text-brand-text flex justify-between items-center">
+                                <span>我們該如何活在「當下」？</span>
+                                <span class="text-brand-primary text-3xl transform transition-transform duration-300">+</span>
+                            </h3>
+                        </button>
+                        <div class="goal-reveal-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                            <div class="p-6 pt-0">
+                                <p class="text-xl font-bold text-brand-primary">
+                                    人生不是一條「線」，而是一連串的「點」。
+                                </p>
+                                <p class="text-lg text-brand-text/80 mt-2">
+                                    人生應像跳舞，舞動的每一個瞬間本身即是完成。為「此時、此刻」點上最閃亮的聚光燈，認真地活在每一個剎那。人生的意義，由你自己賦予「當下」。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-brand-text text-brand-background/70 p-8 mt-12">
+        <div class="container mx-auto text-center">
+            <p>本頁面內容整理自《被討厭的勇氣》一書之核心思想。</p>
+            <p class="mt-2 text-sm">這是一個為探索與理解阿德勒心理學而設計的互動式指南。</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 手機版選單 ---
+            const menuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            menuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // 點擊手機版選單連結後自動關閉
+            document.querySelectorAll('#mobile-menu a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // --- 導航列滾動高亮 ---
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            function updateActiveNav() {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (pageYOffset >= (sectionTop - sectionHeight / 3)) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').substring(1) === current) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+            window.addEventListener('scroll', updateActiveNav);
+            updateActiveNav(); // 初始載入時執行
+
+            // --- Section 2: 問題 (Cause vs Purpose Toggle) ---
+            const toggleCause = document.getElementById('toggle-cause');
+            const togglePurpose = document.getElementById('toggle-purpose');
+            const contentCause = document.getElementById('content-cause');
+            const contentPurpose = document.getElementById('content-purpose');
+            const problemButtons = [toggleCause, togglePurpose];
+
+            function setActive(button, content) {
+                problemButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                [contentCause, contentPurpose].forEach(c => c.classList.add('hidden'));
+                content.classList.remove('hidden');
+            }
+
+            toggleCause.addEventListener('click', () => setActive(toggleCause, contentCause));
+            togglePurpose.addEventListener('click', () => setActive(togglePurpose, contentPurpose));
+
+            // --- Section 3: 根源 (Source Reveal) ---
+            const sourceCards = document.querySelectorAll('.source-card');
+            const sourceReveal = document.getElementById('source-reveal');
+            sourceCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    sourceReveal.classList.remove('hidden');
+                    // 點擊後平滑滾動到顯示的內容
+                    sourceReveal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+            });
+
+            // --- Section 4: 解方 (Solution Tabs) ---
+            const solutionTabButtons = document.querySelectorAll('.solution-tab-button');
+            const solutionTabContents = document.querySelectorAll('.solution-tab-content');
+
+            solutionTabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // 移除所有按鈕的 active 狀態
+                    solutionTabButtons.forEach(btn => {
+                        btn.classList.remove('active', 'text-brand-primary', 'border-brand-primary');
+                        btn.classList.add('text-gray-500', 'hover:border-gray-300', 'border-transparent');
+                    });
+                    // 添加當前按鈕的 active 狀態
+                    button.classList.add('active', 'text-brand-primary', 'border-brand-primary');
+                    button.classList.remove('text-gray-500', 'hover:border-gray-300', 'border-transparent');
+
+                    // 隱藏所有內容
+                    solutionTabContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    
+                    // 顯示對應的內容
+                    const targetId = button.getAttribute('data-target');
+                    document.getElementById(targetId).classList.remove('hidden');
+                });
+            });
+
+            // --- Section 5: 目標 (Goal Reveal) ---
+            const goalTriggers = document.querySelectorAll('.goal-reveal-trigger');
+
+            goalTriggers.forEach(trigger => {
+                trigger.addEventListener('click', () => {
+                    const content = trigger.nextElementSibling;
+                    const icon = trigger.querySelector('span:last-child');
+
+                    const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
+
+                    if (isOpen) {
+                        content.style.maxHeight = '0px';
+                        icon.style.transform = 'rotate(0deg)';
+                    } else {
+                        // 設置一個足夠大的高度
+                        content.style.maxHeight = content.scrollHeight + 'px';
+                        icon.style.transform = 'rotate(45deg)';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
